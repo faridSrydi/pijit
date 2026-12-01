@@ -1,0 +1,135 @@
+/* Komponen UI: Dial kecepatan, tombol, slider, timer, LED WS2812B, dan Settings */
+
+/* Dial kecepatan */
+.dial{position:relative;width:min(248px,68vw);aspect-ratio:1;margin:4px auto 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.track,.bar{fill:none;stroke-width:8}
+.track{stroke:var(--track)}
+.bar{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:603.19;stroke-dashoffset:603.19;
+  transition:stroke-dashoffset .6s var(--ease)}
+.ripples{position:absolute;inset:26px;opacity:0;transition:opacity .6s}
+[data-on="1"] .ripples{opacity:1}
+.ripples i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--accent);opacity:0;
+  animation:ripple var(--pulse,2.4s) ease-out infinite}
+.ripples i:nth-child(2){animation-delay:calc(var(--pulse,2.4s) / -2)}
+@keyframes ripple{from{transform:scale(.6);opacity:.45}to{transform:scale(1);opacity:0}}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pct{font-size:60px;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pct small{font-size:21px;color:var(--muted);margin-left:2px;font-weight:400}
+.lbl{margin-top:6px;color:var(--muted);font-size:15px}
+
+/* Power, segmented control & slider */
+.power{align-self:center;padding:13px 38px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);
+  font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background .35s,color .35s}
+.power:active{transform:scale(.97)}
+[data-on="1"] .power{background:var(--soft);color:var(--accent-ink)}
+
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--bg);border-radius:14px}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:10px;
+  background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14);
+  transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .4s var(--ease),opacity .25s}
+.seg.none i{opacity:0}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:10px 4px;border-radius:10px;cursor:pointer;
+  display:grid;text-align:center;color:var(--muted);transition:color .25s}
+.seg button b{font-weight:600;font-size:14.5px}
+.seg button span{font-size:12px}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+
+.range-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.range-head output{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--fill:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--track) var(--fill))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s var(--ease)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+
+/* Timer */
+.panels{display:grid}
+.idle,.running{grid-area:1/1;display:flex;flex-direction:column;gap:15px;
+  transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s}
+.running{justify-content:center}
+[data-run="0"] .running,[data-run="1"] .idle{opacity:0;visibility:hidden;transform:translateY(6px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
+.row>div{display:flex;align-items:center;gap:6px}
+.round{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+  font-size:19px;line-height:1;cursor:pointer;transition:background .2s,transform .15s}
+.round:active{transform:scale(.92)}
+.mins{min-width:84px;text-align:center;font-size:17px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.mins-box{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;min-width:102px;
+  padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+  transition:border-color .2s,background .2s}
+.mins-box:focus-within{border-color:var(--accent);background:var(--surface)}
+.mins-box input{width:42px;border:0;background:transparent;text-align:right;font:500 17px/1.2 inherit;
+  color:var(--ink);font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield}
+.mins-box input::-webkit-outer-spin-button,.mins-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mins-box span{font-size:13.5px;color:var(--muted);user-select:none}
+.lab{display:block;margin-bottom:8px;color:var(--muted);font-size:14px}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--accent);color:var(--on-accent)}
+.ghost{background:var(--bg)}
+.left{font-size:46px;font-weight:500;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.prog{height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,1))}
+.note{color:var(--muted);font-size:14px;text-align:center}
+
+/* Switch & Lampu LED WS2812B */
+.sw{position:relative;width:50px;height:28px;border:0;border-radius:99px;background:var(--track);
+  cursor:pointer;transition:background .25s var(--ease);padding:0;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.22);transition:transform .25s var(--ease)}
+.sw[aria-pressed="true"]{background:var(--accent)}
+.sw[aria-pressed="true"]::after{transform:translateX(22px)}
+.led-body{display:flex;flex-direction:column;gap:16px;transition:opacity .3s}
+.led-body.dim{opacity:.42}
+.led-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 14px;
+  border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.led-side{display:flex;align-items:center;gap:10px}
+.led-side span{font-size:13px;color:var(--muted);font-weight:500}
+.led-dots{display:flex;gap:10px}
+.led-dot{width:18px;height:18px;border-radius:50%;background:var(--track);
+  border:1px solid rgba(127,127,127,.25);transition:background .12s,box-shadow .12s}
+.swatches{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.swatch{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s var(--ease),border-color .2s}
+.swatch:active{transform:scale(.9)}
+.swatch[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.08)}
+.swatch-pick{position:relative;width:32px;height:32px;border-radius:50%;overflow:hidden;cursor:pointer;
+  border:2px solid var(--line);background:conic-gradient(#ff3b5c,#ff9f1c,#ffe66d,#2ecc71,#3b82f6,#a855f7,#ff3b5c);
+  display:grid;place-items:center}
+.swatch-pick input{position:absolute;inset:-8px;width:48px;height:48px;opacity:0;cursor:pointer}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mode-btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;
+  text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;
+  color:var(--muted);transition:background .2s,border-color .2s,color .2s,transform .15s}
+.mode-btn:active{transform:scale(.97)}
+.mode-btn i{font-style:normal;font-size:11px;min-width:20px;height:20px;border-radius:6px;
+  display:grid;place-items:center;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+.mode-btn[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+.mode-btn[aria-pressed="true"] i{background:var(--accent);color:var(--on-accent)}
+
+/* Settings & Battery Card */
+.batt-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;
+  border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.batt-hero-l{display:flex;align-items:center;gap:12px}
+.batt-big{font-size:34px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.batt-volt{font-size:13px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.chg-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;
+  font-size:12.5px;font-weight:600;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.chg-badge svg{width:13px;height:13px;display:none}
+.chg-badge.on{background:var(--chg-bg);color:var(--chg);border-color:var(--chg)}
+.chg-badge.on svg{display:block;animation:boltPulse 1.4s ease-in-out infinite}
+.batt-bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.batt-bar i{display:block;height:100%;width:0%;border-radius:99px;background:var(--accent);
+  transition:width .5s var(--ease),background .3s}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 0}
+.set-info{display:flex;flex-direction:column;gap:2px}
+.set-info b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.set-info span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.guide{display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--muted)}
+.guide div{display:flex;justify-content:space-between;gap:10px}
+.guide b{color:var(--ink);font-weight:600}
