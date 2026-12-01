@@ -222,14 +222,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
       <button class="sw" id="ledPower" role="switch" aria-label="Nyalakan atau matikan lampu LED" aria-pressed="true"></button>
     </div>
 
-    <div class="led-bar" aria-label="Pratinjau 4 LED WS2812B">
+    <div class="led-bar" style="justify-content:center" aria-label="Pratinjau 2 LED WS2812B">
       <div class="led-side">
-        <span>Kiri</span>
+        <span>2 LED WS2812B</span>
         <div class="led-dots"><i class="led-dot" id="ld0"></i><i class="led-dot" id="ld1"></i></div>
-      </div>
-      <div class="led-side">
-        <div class="led-dots"><i class="led-dot" id="ld2"></i><i class="led-dot" id="ld3"></i></div>
-        <span>Kanan</span>
       </div>
     </div>
 
@@ -280,7 +276,7 @@ let led = { on: true, mode: 1, r: 79, g: 192, b: 179, bright: 140, speed: 50 };
 const tm = { min: 15, speed: 1 };
 
 const LED_MODES = [
-  'Solid', 'Napas', 'Pelangi', 'Kiri–Kanan', 'Lari',
+  'Solid', 'Napas', 'Pelangi', 'Bergantian', 'Lari',
   'Bolak-Balik', 'Ombak Warna', 'Kelip', 'Api Hangat', 'Ikut Motor'
 ];
 const SWATCHES = [
@@ -376,7 +372,7 @@ const modeBtns = LED_MODES.map((label, idx) => {
   return b;
 });
 
-const ledDots = [$('#ld0'), $('#ld1'), $('#ld2'), $('#ld3')];
+const ledDots = [$('#ld0'), $('#ld1')];
 const rngBright = $('#ledBright'), rngSpeed = $('#ledSpeed');
 
 function renderLed() {
@@ -397,7 +393,7 @@ function renderLed() {
   $('#ledSpeedOut').textContent = led.speed + '%';
 }
 
-/* Pratinjau hidup 4 LED (2 kiri + 2 kanan) mengikuti mode di ESP32 */
+/* Pratinjau hidup 2 LED (sisi kiri) mengikuti mode di ESP32 */
 let pvPhase = 0, pvLast = performance.now();
 function hsvRgb(h) {
   h = ((h % 360) + 360) % 360;
@@ -424,24 +420,24 @@ function previewLoop(now) {
   const dt = Math.min(80, now - pvLast); pvLast = now;
   pvPhase += dt * (0.0008 + led.speed * 0.000095);
   const { r, g, b, mode } = led;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     if (!led.on) { paintDot(ledDots[i], 0, 0, 0, 0); continue; }
     if (mode === 0) paintDot(ledDots[i], r, g, b, 1);
     else if (mode === 1) paintDot(ledDots[i], r, g, b, 0.12 + 0.88 * (0.5 - 0.5 * Math.cos(pvPhase)));
-    else if (mode === 2) { const [hr, hg, hb] = hsvRgb(pvPhase * 45 + i * 90); paintDot(ledDots[i], hr, hg, hb, 1); }
+    else if (mode === 2) { const [hr, hg, hb] = hsvRgb(pvPhase * 45 + i * 180); paintDot(ledDots[i], hr, hg, hb, 1); }
     else if (mode === 3) {
-      const s = Math.sin(pvPhase * 1.4);
-      const lvl = i < 2 ? (s > 0 ? s : 0.06) : (s < 0 ? -s : 0.06);
+      const s = Math.sin(pvPhase * 1.5);
+      const lvl = i === 0 ? (s > 0 ? s : 0.06) : (s < 0 ? -s : 0.06);
       paintDot(ledDots[i], r, g, b, lvl);
     } else if (mode === 4) {
-      const head = (pvPhase * 0.95) % 4;
-      let dist = head - i; if (dist < 0) dist += 4;
-      const lvl = dist < 1.8 ? Math.pow(1 - dist / 1.8, 2) : 0.04;
+      const head = (pvPhase * 0.95) % 2;
+      let dist = head - i; if (dist < 0) dist += 2;
+      const lvl = dist < 1.25 ? Math.pow(1 - dist / 1.25, 2) : 0.04;
       paintDot(ledDots[i], r, g, b, lvl);
     } else if (mode === 5) {
-      const head = 1.5 + 1.5 * Math.sin(pvPhase * 1.2);
+      const head = 0.5 + 0.5 * Math.sin(pvPhase * 1.4);
       const dist = Math.abs(head - i);
-      const lvl = dist < 1.35 ? 0.04 + 0.96 * Math.pow(1 - dist / 1.35, 2) : 0.04;
+      const lvl = dist < 0.95 ? 0.04 + 0.96 * Math.pow(1 - dist / 0.95, 2) : 0.04;
       paintDot(ledDots[i], r, g, b, lvl);
     } else if (mode === 6) {
       const [hr, hg, hb] = hsvRgb(pvPhase * 32); paintDot(ledDots[i], hr, hg, hb, 1);
@@ -457,7 +453,7 @@ function previewLoop(now) {
       else if (d < 222) paintDot(ledDots[i], 255, 155, 15, 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(pvPhase * 1.6)));
       else {
         const s = Math.sin(pvPhase * 2.6);
-        const lvl = i < 2 ? (s > 0 ? 0.2 + 0.8 * s : 0.2) : (s < 0 ? 0.2 - 0.8 * s : 0.2);
+        const lvl = i === 0 ? (s > 0 ? 0.2 + 0.8 * s : 0.2) : (s < 0 ? 0.2 - 0.8 * s : 0.2);
         paintDot(ledDots[i], 255, 30, 70, lvl);
       }
     }
