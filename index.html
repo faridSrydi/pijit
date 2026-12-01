@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bantal Pijat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F2;--surface:#fff;--ink:#16212B;--muted:#657583;--line:#DCE3E7;
+  --accent:#237A73;--accent-ink:#17635D;--on-accent:#fff;--soft:#DDF0ED;--track:#DCE5E8;
+  --r:20px;--ease:cubic-bezier(.3,.7,.2,1);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0F171C;--surface:#18232A;--ink:#E8EEF1;--muted:#8FA2AE;--line:#263540;
+    --accent:#4FC0B3;--accent-ink:#8FE0D6;--on-accent:#06201D;--soft:#1B3A38;--track:#26363F;color-scheme:dark}
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.45 "Instrument Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  min-height:100dvh;display:flex;justify-content:center;padding:20px 16px 48px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app{width:100%;max-width:440px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:600}
+
+.conn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface);font-size:14px;font-weight:500;cursor:pointer;transition:background .25s,border-color .25s}
+.conn:disabled{cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:background .3s,box-shadow .3s}
+[data-conn="busy"] .dot{animation:blink 1s ease-in-out infinite}
+[data-conn="on"] .dot{background:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+@keyframes blink{50%{opacity:.25}}
+
+/* Dial */
+.dial{position:relative;width:min(260px,72vw);aspect-ratio:1;margin:8px auto 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.track,.bar{fill:none;stroke-width:8}
+.track{stroke:var(--track)}
+.bar{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:603.19;stroke-dashoffset:603.19;
+  transition:stroke-dashoffset .6s var(--ease)}
+.ripples{position:absolute;inset:26px;opacity:0;transition:opacity .6s}
+[data-on="1"] .ripples{opacity:1}
+.ripples i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--accent);opacity:0;
+  animation:ripple var(--pulse,2.4s) ease-out infinite}
+.ripples i:nth-child(2){animation-delay:calc(var(--pulse,2.4s) / -2)}
+@keyframes ripple{from{transform:scale(.6);opacity:.45}to{transform:scale(1);opacity:0}}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pct{font-size:64px;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pct small{font-size:22px;color:var(--muted);margin-left:2px;font-weight:400}
+.lbl{margin-top:8px;color:var(--muted);font-size:15px}
+
+/* Kontrol */
+.live{transition:opacity .4s,filter .4s}
+body:not([data-conn="on"]) .live{opacity:.45;pointer-events:none;filter:saturate(.6)}
+.power{align-self:center;padding:14px 38px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);
+  font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background .35s,color .35s}
+.power:active{transform:scale(.97)}
+[data-on="1"] .power{background:var(--soft);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  display:flex;flex-direction:column;gap:18px}
+
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--bg);border-radius:14px}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:10px;
+  background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14);
+  transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .4s var(--ease),opacity .25s}
+.seg.none i{opacity:0}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:10px 4px;border-radius:10px;cursor:pointer;
+  display:grid;text-align:center;color:var(--muted);transition:color .25s}
+.seg button b{font-weight:600;font-size:15px}
+.seg button span{font-size:12px}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+
+.range-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.range-head output{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--fill:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--track) var(--fill))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s var(--ease)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+
+/* Timer */
+.panels{display:grid}
+.idle,.running{grid-area:1/1;display:flex;flex-direction:column;gap:16px;
+  transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s}
+.running{justify-content:center}
+[data-run="0"] .running,[data-run="1"] .idle{opacity:0;visibility:hidden;transform:translateY(6px)}
+.row{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
+.row>div{display:flex;align-items:center;gap:6px}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+  font-size:20px;line-height:1;cursor:pointer;transition:background .2s,transform .15s}
+.round:active{transform:scale(.92)}
+.mins{min-width:84px;text-align:center;font-size:18px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.lab{display:block;margin-bottom:8px;color:var(--muted);font-size:14px}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--accent);color:var(--on-accent)}
+.ghost{background:var(--bg)}
+.left{font-size:48px;font-weight:500;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.prog{height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,1))}
+.note{color:var(--muted);font-size:14px;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:24px;max-width:min(92vw,420px);padding:12px 18px;border-radius:14px;
+  background:var(--ink);color:var(--bg);font-size:14px;opacity:0;transform:translate(-50%,12px);pointer-events:none;
+  transition:opacity .3s,transform .3s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-conn="off" data-on="0" data-run="0">
+<main class="app">
+  <header>
+    <h1>Bantal Pijat</h1>
+    <button class="conn" id="connect"><i class="dot"></i><span>Hubungkan</span></button>
+  </header>
+
+  <section class="dial" id="dial" aria-label="Kecepatan saat ini">
+    <svg viewBox="0 0 220 220" aria-hidden="true">
+      <circle class="track" cx="110" cy="110" r="96"/>
+      <circle class="bar" id="bar" cx="110" cy="110" r="96"/>
+    </svg>
+    <div class="ripples" aria-hidden="true"><i></i><i></i></div>
+    <div class="center">
+      <div class="pct"><span id="pctN">0</span><small>%</small></div>
+      <div class="lbl" id="lbl">Mati</div>
+    </div>
+  </section>
+
+  <button class="power live" id="power">Nyalakan</button>
+
+  <section class="card live">
+    <h2>Kecepatan</h2>
+    <div class="seg" id="presets"><i></i>
+      <button><b>Pelan</b><span>55%</span></button>
+      <button><b>Sedang</b><span>75%</span></button>
+      <button><b>Kencang</b><span>100%</span></button>
+    </div>
+    <div>
+      <div class="range-head"><label for="pwm">PWM</label><output id="pwmOut" for="pwm">140 / 255</output></div>
+      <input type="range" id="pwm" min="85" max="255" step="1" value="140">
+    </div>
+  </section>
+
+  <section class="card live">
+    <h2>Timer</h2>
+    <div class="panels">
+      <div class="idle">
+        <div class="row"><span>Durasi</span>
+          <div>
+            <button class="round" id="minus" aria-label="Kurangi durasi">−</button>
+            <span class="mins" id="mins">15 menit</span>
+            <button class="round" id="plus" aria-label="Tambah durasi">+</button>
+          </div>
+        </div>
+        <div>
+          <span class="lab">Kecepatan</span>
+          <div class="seg" id="tmSpeed"><i></i>
+            <button><b>Pelan</b><span>55%</span></button>
+            <button><b>Sedang</b><span>75%</span></button>
+            <button><b>Kencang</b><span>100%</span></button>
+          </div>
+        </div>
+        <button class="btn primary" id="start">Mulai timer</button>
+      </div>
+      <div class="running">
+        <div class="left" id="left">0:00</div>
+        <div class="prog"><i id="prog"></i></div>
+        <p class="note" id="runNote"></p>
+        <button class="btn ghost" id="cancel">Batalkan timer</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const U = {
+  svc:   '7a1c0001-5b3e-4f2a-9c1d-6e8f0a2b4c10',
+  cmd:   '7a1c0002-5b3e-4f2a-9c1d-6e8f0a2b4c10',
+  state: '7a1c0003-5b3e-4f2a-9c1d-6e8f0a2b4c10'
+};
+const MIN = 85, MAX = 255, C = 603.19;
+const PRESET = [140, 190, 255], NAMES = ['Pelan', 'Sedang', 'Kencang'];
+
+let dev, cmd, chain = Promise.resolve(), manual = false, retry = 0, raf = 0;
+let hold = 0, lastOn = 140, pend = 0, tmr = null;
+let st = { duty: 0, timer: false, remain: 0, total: 0, at: 0 };
+const tm = { min: 15, speed: 1 };
+
+const name = d => !d ? 'Mati' : PRESET.includes(d) ? NAMES[PRESET.indexOf(d)] : 'Kustom';
+
+/* ---------- Komponen segmented ---------- */
+function seg(el, pick) {
+  const bs = [...el.querySelectorAll('button')];
+  bs.forEach((b, i) => b.onclick = () => pick(i));
+  return i => {
+    el.style.setProperty('--i', Math.max(i, 0));
+    el.classList.toggle('none', i < 0);
+    bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  };
+}
+
+/* ---------- Kirim perintah ---------- */
+function send(...bytes) {
+  if (!cmd) return;
+  const d = new Uint8Array(bytes), c = cmd;
+  chain = chain.then(() => (c.writeValueWithoutResponse || c.writeValue).call(c, d)).catch(e => console.warn(e));
+}
+function sendDuty(d) {                       // slider dibatasi ±14 kali/detik
+  pend = d;
+  if (tmr) return;
+  tmr = setTimeout(() => { tmr = null; send(1, pend); }, 70);
+}
+function apply(d) {
+  st.duty = d; hold = performance.now() + 500;
+  if (d) { lastOn = d; sendDuty(d); }
+  else { clearTimeout(tmr); tmr = null; send(2, 0); }
+  render();
+}
+
+/* ---------- Tampilan ---------- */
+const bar = $('#bar'), rng = $('#pwm');
+const setPreset = seg($('#presets'), i => apply(PRESET[i]));
+const setTmSpeed = seg($('#tmSpeed'), i => { tm.speed = i; render(); });
+
+function render() {
+  const d = st.duty, on = d > 0, v = on ? d : lastOn;
+  document.body.dataset.on = on ? 1 : 0;
+  document.body.dataset.run = st.timer ? 1 : 0;
+  bar.style.strokeDashoffset = C * (1 - d / MAX);
+  $('#pctN').textContent = Math.round(d / MAX * 100);
+  $('#lbl').textContent = name(d);
+  $('#dial').style.setProperty('--pulse', (2.8 - 1.8 * d / MAX).toFixed(2) + 's');
+  $('#power').textContent = on ? 'Matikan' : 'Nyalakan';
+  setPreset(PRESET.indexOf(d));
+  rng.value = v;
+  rng.style.setProperty('--fill', ((v - MIN) / (MAX - MIN) * 100) + '%');
+  $('#pwmOut').textContent = v + ' / 255';
+  $('#mins').textContent = tm.min + ' menit';
+  setTmSpeed(tm.speed);
+  $('#runNote').textContent = 'Kecepatan ' + name(d).toLowerCase() + '. Motor mati otomatis saat waktu habis.';
+  if (st.timer && !raf) raf = requestAnimationFrame(tick);
+}
+
+function tick() {
+  raf = 0;
+  if (!st.timer) return;
+  const left = Math.max(0, st.remain - (performance.now() - st.at) / 1000), s = Math.ceil(left);
+  $('#left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('#prog').style.setProperty('--p', st.total ? left / st.total : 0);
+  raf = requestAnimationFrame(tick);
+}
+
+/* ---------- Kontrol ---------- */
+$('#power').onclick = () => apply(st.duty ? 0 : lastOn);
+rng.oninput = () => apply(+rng.value);
+
+const down = v => v <= 10 ? Math.max(1, v - 1) : v - 5;
+const up = v => v < 10 ? v + 1 : Math.min(120, v + 5);
+$('#minus').onclick = () => { tm.min = down(tm.min); render(); };
+$('#plus').onclick = () => { tm.min = up(tm.min); render(); };
+
+$('#start').onclick = () => {
+  const d = PRESET[tm.speed], t = tm.min * 60;
+  Object.assign(st, { duty: d, timer: true, remain: t, total: t, at: performance.now() });
+  lastOn = d; hold = performance.now() + 500;
+  send(3, tm.min, d);
+  render();
+};
+$('#cancel').onclick = () => { st.timer = false; send(4, 0); render(); };
+
+/* ---------- Bluetooth ---------- */
+function conn(s) {
+  document.body.dataset.conn = s;
+  const b = $('#connect');
+  b.querySelector('span').textContent = { off: 'Hubungkan', busy: 'Menyambung…', on: 'Terhubung' }[s];
+  b.disabled = s === 'busy';
+  b.title = s === 'on' ? 'Klik untuk memutuskan' : '';
+}
+
+$('#connect').onclick = () => {
+  if (document.body.dataset.conn === 'on') { manual = true; dev.gatt.disconnect(); }
+  else connect();
+};
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    return toast('Browser ini belum mendukung Web Bluetooth. Buka di Chrome atau Edge.');
+  }
+  manual = false;
+  try {
+    dev = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [U.svc] }, { namePrefix: 'Bantal' }],
+      optionalServices: [U.svc]
+    });
+    dev.addEventListener('gattserverdisconnected', lost);
+    await link();
+  } catch (e) {
+    conn('off');
+    if (e.name !== 'NotFoundError') toast('Gagal terhubung: ' + e.message);
+  }
+}
+
+async function link() {
+  conn('busy');
+  const srv = await dev.gatt.connect();
+  const svc = await srv.getPrimaryService(U.svc);
+  cmd = await svc.getCharacteristic(U.cmd);
+  const sc = await svc.getCharacteristic(U.state);
+  sc.addEventListener('characteristicvaluechanged', e => parse(e.target.value));
+  await sc.startNotifications();
+  parse(await sc.readValue());
+  retry = 0;
+  conn('on');
+}
+
+function lost() {
+  cmd = null;
+  st = { duty: 0, timer: false, remain: 0, total: 0, at: 0 };
+  render();
+  if (!manual && retry++ < 3) {
+    conn('busy');
+    setTimeout(() => link().catch(lost), 1500);
+  } else {
+    conn('off');
+    if (!manual) toast('Koneksi terputus. Tekan Hubungkan untuk mencoba lagi.');
+  }
+}
+
+/* Status 7 byte: [duty, mode, timerAktif, sisaDetik(2), totalDetik(2)] */
+function parse(dv) {
+  if (performance.now() > hold) {
+    st.duty = dv.getUint8(0);
+    if (st.duty) lastOn = st.duty;
+  }
+  st.timer = !!dv.getUint8(2);
+  st.remain = dv.getUint16(3, true);
+  st.total = dv.getUint16(5, true);
+  st.at = performance.now();
+  render();
+}
+
+let tt;
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+conn('off');
+render();
+</script>
+</body>
+</html>
