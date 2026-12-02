@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Message Pillow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body data-conn="off" data-on="0" data-run="0">
+<main class="app">
+  <header>
+    <h1>Message Pillow</h1>
+    <div class="head-r">
+      <button type="button" class="batt-pill na" id="battPill" title="Lihat detail baterai">
+        <svg class="bolt" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true">
+          <path d="M8.5 0L1 10.2h5.1L4.8 18 13 7.4H7.8L8.5 0z"/>
+        </svg>
+        <svg viewBox="0 0 24 14" aria-hidden="true">
+          <rect x="1" y="1.5" width="18" height="11" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="20.5" y="4.5" width="2.2" height="5" rx="1" fill="currentColor"/>
+          <rect id="battPillFill" x="3.2" y="3.7" width="0" height="6.6" rx="1.2" fill="currentColor"/>
+        </svg>
+        <span id="battPillTxt">--%</span>
+      </button>
+      <button class="conn" id="connect"><i class="dot"></i><span>Hubungkan</span></button>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: HOME ==================== -->
+  <div class="page active" id="page-home" role="tabpanel">
+    <section class="dial" id="dial" aria-label="Kecepatan saat ini">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="track" cx="110" cy="110" r="96"/>
+        <circle class="bar" id="bar" cx="110" cy="110" r="96"/>
+      </svg>
+      <div class="ripples" aria-hidden="true"><i></i><i></i></div>
+      <div class="center">
+        <div class="pct"><span id="pctN">0</span><small>%</small></div>
+        <div class="lbl" id="lbl">Mati</div>
+      </div>
+    </section>
+
+    <button class="power live" id="power">Nyalakan</button>
+
+    <section class="card live">
+      <h2>Kecepatan</h2>
+      <div class="seg" id="presets"><i></i>
+        <button><b>Pelan</b><span>55%</span></button>
+        <button><b>Sedang</b><span>75%</span></button>
+        <button><b>Kencang</b><span>100%</span></button>
+      </div>
+      <div>
+        <div class="range-head"><label for="pwm"></label><output id="pwmOut" for="pwm">140 / 255</output></div>
+        <input type="range" id="pwm" min="85" max="255" step="1" value="140">
+      </div>
+    </section>
+
+    <section class="card live">
+      <h2>Timer</h2>
+      <div class="panels">
+        <div class="idle">
+          <div class="row"><span>Durasi</span>
+            <div>
+              <button class="round" id="minus" aria-label="Kurangi durasi">−</button>
+              <label class="mins-box">
+                <input type="number" id="mins" min="1" max="255" inputmode="numeric" value="15" aria-label="Durasi timer dalam menit">
+                <span>menit</span>
+              </label>
+              <button class="round" id="plus" aria-label="Tambah durasi">+</button>
+            </div>
+          </div>
+          <div>
+            <span class="lab">Kecepatan</span>
+            <div class="seg" id="tmSpeed"><i></i>
+              <button><b>Pelan</b><span>55%</span></button>
+              <button><b>Sedang</b><span>75%</span></button>
+              <button><b>Kencang</b><span>100%</span></button>
+            </div>
+          </div>
+          <button class="btn primary" id="start">Mulai timer</button>
+        </div>
+        <div class="running">
+          <div class="left" id="left">0:00</div>
+          <div class="prog"><i id="prog"></i></div>
+          <p class="note" id="runNote"></p>
+          <button class="btn ghost" id="cancel">Batalkan timer</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 2: LED ==================== -->
+  <div class="page" id="page-led" role="tabpanel">
+    <section class="card live">
+      <div class="card-head">
+        <h2>Lampu LED</h2>
+        <button class="sw" id="ledPower" role="switch" aria-label="Nyalakan atau matikan lampu LED" aria-pressed="false"></button>
+      </div>
+
+      <div class="led-bar" aria-label="Pratinjau 2 LED WS2812B">
+        <div class="led-side">
+          <span>2 LED WS2812B</span>
+          <div class="led-dots"><i class="led-dot" id="ld0"></i><i class="led-dot" id="ld1"></i></div>
+        </div>
+      </div>
+
+      <div class="led-body" id="ledBody">
+        <div>
+          <div class="range-head"><span class="lab" style="margin:0">Warna</span><output id="colorHex">#4FC0B3</output></div>
+          <div class="swatches" id="swatches">
+            <label class="swatch-pick" title="Pilih warna kustom">
+              <input type="color" id="colorPick" value="#4fc0b3" aria-label="Pilih warna kustom">
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <span class="lab">Mode Animasi (10)</span>
+          <div class="modes" id="ledModes"></div>
+        </div>
+
+        <div>
+          <div class="range-head"><label for="ledBright">Kecerahan</label><output id="ledBrightOut" for="ledBright">55%</output></div>
+          <input type="range" id="ledBright" min="5" max="255" step="1" value="140">
+        </div>
+
+        <div>
+          <div class="range-head"><label for="ledSpeed">Kecepatan Animasi</label><output id="ledSpeedOut" for="ledSpeed">50%</output></div>
+          <input type="range" id="ledSpeed" min="1" max="100" step="1" value="50">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 3: SETTINGS ==================== -->
+  <div class="page" id="page-settings" role="tabpanel">
+    <section class="card live">
+      <h2>Baterai Li-ion 2S</h2>
+      <div class="batt-hero">
+        <div class="batt-hero-l">
+          <div>
+            <div class="batt-big" id="battPctBig">--%</div>
+            <div class="batt-volt" id="battVoltTxt">Belum terhubung</div>
+          </div>
+        </div>
+        <span class="chg-badge" id="chgBadge">
+          <svg viewBox="0 0 14 18" fill="currentColor" aria-hidden="true">
+            <path d="M8.5 0L1 10.2h5.1L4.8 18 13 7.4H7.8L8.5 0z"/>
+          </svg>
+          <span id="chgTxt">Baterai</span>
+        </span>
+      </div>
+      <div class="batt-bar"><i id="battBarFill"></i></div>
+      <div class="row">
+        <span>Kalibrasi Tegangan</span>
+        <div>
+          <button class="round" id="calMinus" aria-label="Kurangi kalibrasi">−</button>
+          <span class="mins" id="calVal">0,00 V</span>
+          <button class="round" id="calPlus" aria-label="Tambah kalibrasi">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pengaturan</h2>
+      <div class="set-row live">
+        <div class="set-info">
+          <b>Suara Buzzer</b>
+          <span>Bunyi bip saat ganti mode, timer &amp; koneksi Bluetooth</span>
+        </div>
+        <button class="sw" id="setBuz" role="switch" aria-label="Suara buzzer" aria-pressed="true"></button>
+      </div>
+      <div class="divider"></div>
+      <div class="set-row live">
+        <div class="set-info">
+          <b>Pengaman Baterai Lemah</b>
+          <span>Matikan motor otomatis jika baterai &lt; 6,0 V selama 5 detik</span>
+        </div>
+        <button class="sw" id="setCut" role="switch" aria-label="Pengaman baterai lemah" aria-pressed="false"></button>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <span class="lab">Tema Tampilan</span>
+        <div class="seg" id="themeSeg"><i></i>
+          <button><b>Otomatis</b></button>
+          <button><b>Terang</b></button>
+          <button><b>Gelap</b></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Panduan Tombol Fisik</h2>
+      <div class="guide">
+        <div><span>Tekan 1x singkat</span><b>Pelan → Sedang → Kencang → Off</b></div>
+        <div><span>Tekan 2x cepat</span><b>Nyalakan LED</b></div>
+        <div><span>Tekan tahan 1,2 detik</span><b>Mode Timer</b></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Bottom App Navigation Bar -->
+<nav class="tabbar-wrap" aria-label="Navigasi utama">
+  <div class="tabbar" role="tablist">
+    <button type="button" class="tab-btn" data-tab="home" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="led" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
+      <span>LED</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script defer src="js/state.js"></script>
+<script defer src="js/ble.js"></script>
+<script defer src="js/ui-home.js"></script>
+<script defer src="js/ui-led.js"></script>
+<script defer src="js/ui-settings.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
